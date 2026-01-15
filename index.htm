@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الاختبار التفاعلي - أساسيات البحث العلمي - قيس الجازي</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f2f5;
+            color: #333;
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            border-bottom: 3px solid #007bff;
+            padding-bottom: 20px;
+        }
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        .subtitle {
+            font-size: 1.4em;
+            color: #007bff;
+            font-weight: bold;
+        }
+        .section-title {
+            background-color: #34495e;
+            color: #fff;
+            padding: 10px 15px;
+            border-radius: 5px;
+            margin-top: 30px;
+            margin-bottom: 20px;
+            font-size: 1.2em;
+        }
+        .question-card {
+            background-color: #fff;
+            border: 1px solid #e1e4e8;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            transition: transform 0.2s;
+        }
+        .question-card:hover {
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .question-text {
+            font-weight: bold;
+            font-size: 1.1em;
+            margin-bottom: 15px;
+            color: #2c3e50;
+        }
+        .options-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .option-item {
+            margin-bottom: 10px;
+            padding: 10px;
+            border-radius: 5px;
+            border: 1px solid #ddd;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            display: flex;
+            align-items: center;
+        }
+        .option-item:hover {
+            background-color: #f8f9fa;
+        }
+        .option-item input {
+            margin-left: 10px;
+            transform: scale(1.2);
+        }
+        /* Feedback Styles */
+        .correct-answer {
+            background-color: #d4edda !important;
+            border-color: #c3e6cb !important;
+            color: #155724;
+        }
+        .wrong-answer {
+            background-color: #f8d7da !important;
+            border-color: #f5c6cb !important;
+            color: #721c24;
+        }
+        .feedback-msg {
+            margin-top: 10px;
+            font-weight: bold;
+            display: none;
+        }
+        .score-box {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            background: #2c3e50;
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            z-index: 1000;
+        }
+        .footer {
+            text-align: center;
+            margin-top: 50px;
+            color: #777;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+
+<div class="score-box" id="score-display">
+    النتيجة: 0 / 0
+</div>
+
+<div class="container">
+    <header>
+        <h1>اختبار أساسيات البحث العلمي (تفاعلي)</h1>
+        <div class="subtitle">إعداد: قيس الجازي</div>
+    </header>
+
+    <div id="quiz-content"></div>
+
+    <div class="footer">
+        تم تصميم هذا الاختبار بناءً على محتوى الكتاب المقرر - إعداد: <strong>قيس الجازي</strong>
+    </div>
+</div>
+
+<script>
+    // Database of Questions
+    const questions = [
+        // --- الفصل الأول ---
+        {
+            section: "الفصل الأول: مفاهيم البحث العلمي",
+            text: "1. البحث العلمي هو عمل فكري منظم يهدف إلى:",
+            options: ["جمع المعلومات فقط", "حل المشكلات وتقصي الحقائق", "الحصول على الترقية الوظيفية", "حفظ المعلومات دون تفسير"],
+            correct: 1 // Index starts at 0
+        },
+        {
+            section: "الفصل الأول: مفاهيم البحث العلمي",
+            text: "2. من صفات الباحث العلمي الناجح:",
+            options: ["التمسك بالرأي وعدم تغييره", "التسرع في إصدار الأحكام", "التجرد من الأهواء والتحيز", "الاعتماد على المصادر غير الموثقة"],
+            correct: 2
+        },
+        {
+            section: "الفصل الأول: مفاهيم البحث العلمي",
+            text: "3. الخطوة الأولى والأكثر صعوبة في البحث العلمي هي:",
+            options: ["جمع البيانات", "كتابة التقرير", "اختيار وتحديد مشكلة البحث", "توثيق المراجع"],
+            correct: 2
+        },
+        {
+            section: "الفصل الأول: مفاهيم البحث العلمي",
+            text: "4. أي مما يلي يُعد من مصادر التعرف على مشكلة البحث؟",
+            options: ["المجتمع والمشكلات الواقعية", "القراءة المستمرة في الإنتاج الفكري", "حضور المناقشات العلمية", "جميع ما سبق"],
+            correct: 3
+        },
+        {
+            section: "الفصل الأول: مفاهيم البحث العلمي",
+            text: "5. 'أصالة المشكلة' تعني:",
+            options: ["أن تكون المشكلة قديمة جداً", "أن تكون المشكلة جديدة ولم يسبق دراستها", "أن تكون المشكلة منقولة من بحث آخر", "أن تكون المشكلة سهلة الحل"],
+            correct: 1
+        },
+        {
+            section: "الفصل الأول: مفاهيم البحث العلمي",
+            text: "6. الصياغة التي تهدف إلى الاستطراد والاستكشاف وجمع معلومات عامة هي:",
+            options: ["الصياغة اللفظية التقديرية", "الصياغة على هيئة سؤال", "الصياغة على هيئة فرض", "الصياغة الإحصائية"],
+            correct: 0
+        },
+        {
+            section: "الفصل الأول: مفاهيم البحث العلمي",
+            text: "7. عندما تكون العلاقة بين متغيرين بحيث تؤدي زيادة أحدهما إلى زيادة الآخر، تسمى علاقة:",
+            options: ["عكسية", "طردية", "صفرية", "تبادلية"],
+            correct: 1
+        },
+        {
+            section: "الفصل الأول: مفاهيم البحث العلمي",
+            text: "8. الفرض الذي يحاول الباحث من خلاله 'نفي' وجود علاقة بين متغيرين يسمى:",
+            options: ["الفرض المباشر", "الفرض الموجه", "الفرض الصفري (المعدم)", "الفرض البديل"],
+            correct: 2
+        },
+        {
+            section: "الفصل الأول: مفاهيم البحث العلمي",
+            text: "9. المتغير الذي يرغب الباحث في التعرف على أثره في متغير آخر يسمى:",
+            options: ["المتغير التابع", "المتغير المستقل", "المتغير الدخيل", "المتغير العشوائي"],
+            correct: 1
+        },
+        {
+            section: "الفصل الأول: مفاهيم البحث العلمي",
+            text: "10. 'المسلمات' في البحث العلمي هي:",
+            options: ["حقائق ثابتة لا تحتاج إلى إثبات", "توقعات للنتائج", "أسئلة تحتاج إلى إجابة", "آراء شخصية للباحث"],
+            correct: 0
+        },
+        {
+            section: "الفصل الأول: مفاهيم البحث العلمي",
+            text: "11. يهدف جزء 'الدراسات السابقة' في البحث إلى:",
+            options: ["تجنب تكرار ما درسه الآخرون", "توسيع مدارك الباحث", "الاستفادة من النتائج والمنهجيات", "جميع ما سبق"],
+            correct: 3
+        },
+        {
+            section: "الفصل الأول: مفاهيم البحث العلمي",
+            text: "12. (صواب/خطأ): يفضل اختيار مشكلة بحث عامة ومتشعبة بدلاً من مشكلة محددة.",
+            options: ["صواب", "خطأ"],
+            correct: 1
+        },
+        {
+            section: "الفصل الأول: مفاهيم البحث العلمي",
+            text: "13. (صواب/خطأ): الأهداف الموضوعية للبحث هي التي تتعلق بالترقية والحصول على الدرجة العلمية.",
+            options: ["صواب", "خطأ"],
+            correct: 1
+        },
+        {
+            section: "الفصل الأول: مفاهيم البحث العلمي",
+            text: "14. (صواب/خطأ): الفرض هو تخمين ذكي أو إجابة محتملة لسؤال البحث.",
+            options: ["صواب", "خطأ"],
+            correct: 0
+        },
+        {
+            section: "الفصل الأول: مفاهيم البحث العلمي",
+            text: "15. (صواب/خطأ): حدود البحث تشمل الحدود الزمانية والمكانية والبشرية والموضوعية.",
+            options: ["صواب", "خطأ"],
+            correct: 0
+        },
+        {
+            section: "الفصل الأول: مفاهيم البحث العلمي",
+            text: "16. أي مما يلي يعتبر عنواناً مقبولاً للبحث؟",
+            options: ["قصص الأطفال", "تأثير الإعلان على الاستهلاك", "تأثير الإعلان التلفزيوني على إقبال المستهلكين على سلعة (س) بجدة", "مشاكل التعليم"],
+            correct: 2
+        },
+        {
+            section: "الفصل الأول: مفاهيم البحث العلمي",
+            text: "17. منهج البحث الذي يعتمد على دراسة الظاهرة كما هي في الواقع ووصفها يسمى:",
+            options: ["المنهج التاريخي", "المنهج الوصفي", "المنهج التجريبي", "المنهج الفلسفي"],
+            correct: 1
+        },
+        {
+            section: "الفصل الأول: مفاهيم البحث العلمي",
+            text: "18. الوسائل المادية التي يستخدمها الباحث لإنجاز البحث تسمى:",
+            options: ["أدوات البحث", "فروض البحث", "أهداف البحث", "نتائج البحث"],
+            correct: 0
+        },
+        {
+            section: "الفصل الأول: مفاهيم البحث العلمي",
+            text: "19. أهمية تحديد 'مصطلحات البحث' تكمن في:",
+            options: ["زيادة عدد صفحات البحث", "توحيد المفهوم بين الباحث والقارئ", "استعراض لغوي", "لا شيء مما ذكر"],
+            correct: 1
+        },
+        {
+            section: "الفصل الأول: مفاهيم البحث العلمي",
+            text: "20. (صواب/خطأ): يجب على الباحث أن يتبنى المقالات الصحفية الانطباعية كحقائق علمية.",
+            options: ["صواب", "خطأ"],
+            correct: 1
+        },
+
+        // --- الفصل الثاني ---
+        {
+            section: "الفصل الثاني: أدوات البحث",
+            text: "21. الأداة التي تتكون من استمارة أسئلة وخطاب غلافي تسمى:",
+            options: ["المقابلة", "الملاحظة", "الاستبيان", "الاختبار"],
+            correct: 2
+        },
+        {
+            section: "الفصل الثاني: أدوات البحث",
+            text: "22. الاستبيان الذي يترك فيه للمستجيب حرية الإجابة بكلماته الخاصة هو:",
+            options: ["الاستبيان المغلق", "الاستبيان المفتوح", "الاستبيان الإلكتروني", "الاستبيان المقيد"],
+            correct: 1
+        },
+        {
+            section: "الفصل الثاني: أدوات البحث",
+            text: "23. من مميزات الاستبيان المغلق:",
+            options: ["سهولة تحليل النتائج إحصائياً", "يعطي حرية مطلقة للمستجيب", "صعوبة ترميز الإجابات", "يكشف جوانب خفية"],
+            correct: 0
+        },
+        {
+            section: "الفصل الثاني: أدوات البحث",
+            text: "24. الخطاب الغلافي للاستبيان يجب أن يكون:",
+            options: ["طويلاً جداً", "خالياً من اسم الباحث", "قصيراً ويحتوي على المعلومات الضرورية وضمان السرية", "يحتوي على تهديد"],
+            correct: 2
+        },
+        {
+            section: "الفصل الثاني: أدوات البحث",
+            text: "25. المقابلة التي تعتمد على أسئلة محددة مسبقاً تسمى:",
+            options: ["مقابلة غير منظمة", "مقابلة منظمة", "مقابلة عرضية", "مقابلة مفتوحة"],
+            correct: 1
+        },
+        {
+            section: "الفصل الثاني: أدوات البحث",
+            text: "26. من عيوب المقابلة الشخصية:",
+            options: ["ارتفاع التكلفة والوقت", "قلة المعلومات", "عدم المرونة", "لا تناسب الأميين"],
+            correct: 0
+        },
+        {
+            section: "الفصل الثاني: أدوات البحث",
+            text: "27. الملاحظة التي يتقمص فيها الباحث دور أحد الأشخاص الخاضعين للدراسة تسمى:",
+            options: ["ملاحظة غير مشاركة", "ملاحظة مشاركة", "ملاحظة عابرة", "ملاحظة إحصائية"],
+            correct: 1
+        },
+        {
+            section: "الفصل الثاني: أدوات البحث",
+            text: "28. المجتمع الذي تتماثل فيه الخصائص لدى كافة أفراده يسمى:",
+            options: ["مجتمع متباين", "مجتمع متجانس", "مجتمع عشوائي", "مجتمع طبقي"],
+            correct: 1
+        },
+        {
+            section: "الفصل الثاني: أدوات البحث",
+            text: "29. العينة التي يتم اختيار أفرادها بحيث يكون لكل فرد فرصة متكافئة في الاختيار تسمى:",
+            options: ["العينة العشوائية البسيطة", "العينة العمدية", "العينة الحصصية", "العينة الصدفية"],
+            correct: 0
+        },
+        {
+            section: "الفصل الثاني: أدوات البحث",
+            text: "30. إذا كان المجتمع مقسماً إلى فئات (مثل: ابتدائي، متوسط، ثانوي)، فإن العينة الأنسب هي:",
+            options: ["العشوائية البسيطة", "العشوائية الطبقية", "الصدفية", "المنتظمة"],
+            correct: 1
+        },
+        {
+            section: "الفصل الثاني: أدوات البحث",
+            text: "31. العينة التي يختار فيها الباحث أفراداً تتوفر فيهم صفات محددة 'عن قصد' تسمى:",
+            options: ["العشوائية", "العمدية (الغرضية)", "المنتظمة", "الطبقية"],
+            correct: 1
+        },
+        {
+            section: "الفصل الثاني: أدوات البحث",
+            text: "32. العينة التي يتم اختيار أفرادها بناءً على من يصادفهم الباحث (مثل أول الخارجين من المسجد) هي:",
+            options: ["الصدفية", "الحصصية", "العمدية", "المنتظمة"],
+            correct: 0
+        },
+        {
+            section: "الفصل الثاني: أدوات البحث",
+            text: "33. في العينة المنتظمة، إذا كان المجتمع 1200 والعينة 100، فإن المسافة بين كل مفردة وأخرى هي:",
+            options: ["10", "12", "50", "100"],
+            correct: 1
+        },
+        {
+            section: "الفصل الثاني: أدوات البحث",
+            text: "34. (صواب/خطأ): يتم اللجوء لدراسة كامل المجتمع (الحصر الشامل) إذا كان المجتمع صغيراً جداً.",
+            options: ["صواب", "خطأ"],
+            correct: 0
+        },
+        {
+            section: "الفصل الثاني: أدوات البحث",
+            text: "35. (صواب/خطأ): العينة الحصصية هي نوع من العينات العشوائية.",
+            options: ["صواب", "خطأ"],
+            correct: 1
+        },
+        {
+            section: "الفصل الثاني: أدوات البحث",
+            text: "36. الاختبار التجريبي (Pre-test) للاستبيان يهدف إلى:",
+            options: ["زيادة عدد الأوراق", "التأكد من وضوح الأسئلة وفهمها", "تحديد النتائج النهائية", "توزيع الاستبيان"],
+            correct: 1
+        },
+        {
+            section: "الفصل الثاني: أدوات البحث",
+            text: "37. الثبات (Reliability) في أداة البحث يعني:",
+            options: ["أن تقيس الأداة ما وضعت لقياسه", "عدم اختلاف النتائج لو أعيد تطبيق الأداة", "تحيز الباحث", "سهولة الاستخدام"],
+            correct: 1
+        },
+        {
+            section: "الفصل الثاني: أدوات البحث",
+            text: "38. المصداقية (Validity) تعني:",
+            options: ["ملائمة الأداة للأغراض التي تستخدم من أجلها", "تكرار النتائج", "حجم العينة", "سرعة الإجابة"],
+            correct: 0
+        },
+        {
+            section: "الفصل الثاني: أدوات البحث",
+            text: "39. (صواب/خطأ): من عيوب الاستبيان أنه لا يمكن استخدامه مع الأميين.",
+            options: ["صواب", "خطأ"],
+            correct: 0
+        },
+        {
+            section: "الفصل الثاني: أدوات البحث",
+            text: "40. (صواب/خطأ): يفضل البدء بالأسئلة الشخصية والمحرجة في بداية المقابلة.",
+            options: ["صواب", "خطأ"],
+            correct: 1
+        },
+
+        // --- الفصل الثالث ---
+        {
+            section: "الفصل الثالث: تنظيم البحث",
+            text: "41. علامة الترقيم التي توضع بعد جملة تامة المعنى لتدل على انتهائها هي:",
+            options: ["الفاصلة (،)", "النقطة (.)", "النقطتان الرأسيتان (:)", "علامة الاستفهام (؟)"],
+            correct: 1
+        },
+        {
+            section: "الفصل الثالث: تنظيم البحث",
+            text: "42. العلامة التي تستخدم لحصر الكلام المنقول حرفياً (الاقتباس) هي:",
+            options: ["القوسان ( )", "الشرطة -", "علامتا التنصيص « »", "الفاصلة المنقوطة ؛"],
+            correct: 2
+        },
+        {
+            section: "الفصل الثالث: تنظيم البحث",
+            text: "43. عند كتابة عنوان الجدول، يجب أن يوضع:",
+            options: ["أسفل الجدول", "أعلى الجدول في المنتصف", "في صفحة مستقلة", "في الملاحق"],
+            correct: 1
+        },
+        {
+            section: "الفصل الثالث: تنظيم البحث",
+            text: "44. نظام التوثيق APA يرمز إلى:",
+            options: ["جمعية اللغات الحديثة", "جمعية علم النفس الأمريكية", "الجمعية الطبية الأمريكية", "نظام شيكاغو"],
+            correct: 1
+        },
+        {
+            section: "الفصل الثالث: تنظيم البحث",
+            text: "45. في قائمة المراجع (References)، يتم ترتيب المراجع:",
+            options: ["حسب التاريخ", "هجائياً حسب الاسم الأول", "هجائياً حسب اسم العائلة", "حسب الأهمية"],
+            correct: 2
+        },
+        {
+            section: "الفصل الثالث: تنظيم البحث",
+            text: "46. في قائمة الحواشي (Footnotes) عند الاقتباس لأول مرة:",
+            options: ["نكتب 'مرجع سابق'", "تذكر البيانات الببليوجرافية كاملة", "نذكر اسم الكتاب فقط", "لا داعي للتوثيق"],
+            correct: 1
+        },
+        {
+            section: "الفصل الثالث: تنظيم البحث",
+            text: "47. إذا تكرر الاقتباس من نفس المصدر مباشرة دون فاصل، نكتب:",
+            options: ["المصدر السابق", "نفس المرجع (Ibid) أو المصدر نفسه", "نكرر المعلومات", "نتركها فارغة"],
+            correct: 0
+        },
+        {
+            section: "الفصل الثالث: تنظيم البحث",
+            text: "48. عند الاقتباس الحرفي مع حذف جزء من النص، نستبدل الجزء المحذوف بـ:",
+            options: ["خط طويل", "ثلاث نقاط (...)", "علامة تعجب", "قوسين فارغين"],
+            correct: 1
+        },
+        {
+            section: "الفصل الثالث: تنظيم البحث",
+            text: "49. (صواب/خطأ): في قائمة المراجع، يكتب اسم المؤلف مقلوباً (العائلة أولاً).",
+            options: ["صواب", "خطأ"],
+            correct: 0
+        },
+        {
+            section: "الفصل الثالث: تنظيم البحث",
+            text: "50. (صواب/خطأ): التوثيق العلمي يحمي الباحث من تهمة السرقة العلمية.",
+            options: ["صواب", "خطأ"],
+            correct: 0
+        },
+        {
+            section: "الفصل الثالث: تنظيم البحث",
+            text: "51. برنامج EndNote يستخدم لـ:",
+            options: ["التحليل الإحصائي", "إدارة المراجع وتوثيقها", "رسم الجداول", "الترجمة"],
+            correct: 1
+        },
+        {
+            section: "الفصل الثالث: تنظيم البحث",
+            text: "52. الفرق بين الجدول والشكل هو:",
+            options: ["الجدول بيانات رقمية، والشكل رسوم توضيحية", "الجدول في الملاحق فقط", "الشكل لا يحتاج عنوان", "لا يوجد فرق"],
+            correct: 0
+        },
+        {
+            section: "الفصل الثالث: تنظيم البحث",
+            text: "53. يتم ترقيم صفحات مقدمات البحث (الأوائل) بـ:",
+            options: ["الأرقام العربية", "الحروف الأبجدية (أ، ب، ج)", "الأرقام الرومانية", "لا ترقم"],
+            correct: 1
+        },
+        {
+            section: "الفصل الثالث: تنظيم البحث",
+            text: "54. (صواب/خطأ): عند إضافة كلمات من الباحث داخل نص مقتبس، توضع بين معقوفين [ ].",
+            options: ["صواب", "خطأ"],
+            correct: 0
+        },
+        {
+            section: "الفصل الثالث: تنظيم البحث",
+            text: "55. الحواشي المرجعية تهدف إلى:",
+            options: ["التوضيح فقط", "ذكر مصدر المعلومات", "زيادة الكلمات", "تجميل الصفحة"],
+            correct: 1
+        },
+
+        // --- الفصل الرابع ---
+        {
+            section: "الفصل الرابع: تقارير البحث",
+            text: "56. مخطط البحث (Research Proposal) هو:",
+            options: ["التقرير النهائي", "وثيقة خطة عمل تعد قبل البدء", "قائمة المراجع", "تحليل النتائج"],
+            correct: 1
+        },
+        {
+            section: "الفصل الرابع: تقارير البحث",
+            text: "57. نموذج جانت (Gantt Chart) يستخدم في مخطط البحث لـ:",
+            options: ["التحليل الإحصائي", "توضيح الجدول الزمني", "كتابة المراجع", "تصميم الاستبيان"],
+            correct: 1
+        },
+        {
+            section: "الفصل الرابع: تقارير البحث",
+            text: "58. عند كتابة تقرير البحث النهائي، يجب استخدام:",
+            options: ["صيغة المستقبل", "صيغة الماضي (قام الباحث)", "صيغة الأمر", "العامية"],
+            correct: 1
+        },
+        {
+            section: "الفصل الرابع: تقارير البحث",
+            text: "59. أي مما يلي يعتبر من 'مكونات القسم الأول (الأوائل)' في التقرير؟",
+            options: ["النتائج", "صفحة العنوان وقائمة المحتويات", "الإطار النظري", "المراجع"],
+            correct: 1
+        },
+        {
+            section: "الفصل الرابع: تقارير البحث",
+            text: "60. المستخلص (Abstract) يتضمن:",
+            options: ["الجداول", "ملخص مركز للمشكلة والمنهج والنتائج", "سيرة الباحث", "الإهداء"],
+            correct: 1
+        },
+        {
+            section: "الفصل الرابع: تقارير البحث",
+            text: "61. الفصل الخامس في تقرير البحث يخصص عادة لـ:",
+            options: ["الإطار النظري", "المنهجية", "النتائج والتوصيات", "المقدمة"],
+            correct: 2
+        },
+        {
+            section: "الفصل الرابع: تقارير البحث",
+            text: "62. التوصيات في البحث يجب أن تكون:",
+            options: ["خيالية", "واقعية وقابلة للتطبيق", "غير مرتبطة بالنتائج", "منقولة"],
+            correct: 1
+        },
+        {
+            section: "الفصل الرابع: تقارير البحث",
+            text: "63. الملاحق (Appendices) توضع في:",
+            options: ["بداية البحث", "وسط الفصل", "نهاية البحث", "الهوامش"],
+            correct: 2
+        },
+        {
+            section: "الفصل الرابع: تقارير البحث",
+            text: "64. (صواب/خطأ): مخطط البحث يعتبر بمثابة 'عقد' بين الباحث والجهة المشرفة.",
+            options: ["صواب", "خطأ"],
+            correct: 0
+        },
+        {
+            section: "الفصل الرابع: تقارير البحث",
+            text: "65. في تقرير البحث، يفضل استخدام أسلوب:",
+            options: ["المتكلم (أنا)", "الغائب (قام الباحث)", "المخاطب", "القصصي"],
+            correct: 1
+        },
+        {
+            section: "الفصل الرابع: تقارير البحث",
+            text: "66. من أهداف مناقشة النتائج:",
+            options: ["تكرار الأرقام", "تفسير النتائج وربطها بالدراسات", "انتقاد المشرف", "زيادة الصفحات"],
+            correct: 1
+        },
+        {
+            section: "الفصل الرابع: تقارير البحث",
+            text: "67. صفحة الشكر والتقدير تأتي عادة:",
+            options: ["قبل العنوان", "بعد العنوان وقبل المحتويات", "في الأخير", "في الملاحق"],
+            correct: 1
+        },
+        {
+            section: "الفصل الرابع: تقارير البحث",
+            text: "68. (صواب/خطأ): إذا تغيرت المنهجية أثناء التطبيق عما في المخطط، يجب ذكر ذلك في التقرير.",
+            options: ["صواب", "خطأ"],
+            correct: 0
+        },
+        {
+            section: "الفصل الرابع: تقارير البحث",
+            text: "69. قائمة النماذج (مثل الاستبيان) توضع في:",
+            options: ["الغلاف", "الملاحق", "المقدمة", "النتائج"],
+            correct: 1
+        },
+        {
+            section: "الفصل الرابع: تقارير البحث",
+            text: "70. أهمية البحث (Significance) في التقرير توضح:",
+            options: ["الصعوبات", "الإضافة العلمية والعملية", "المصطلحات", "الميزانية"],
+            correct: 1
+        }
+    ];
+
+    let currentSection = "";
+    let score = 0;
+    let answeredCount = 0;
+
+    // Render Questions
+    const quizContainer = document.getElementById('quiz-content');
+
+    questions.forEach((q, index) => {
+        // Create Section Header if new
+        if (q.section !== currentSection) {
+            const sectionDiv = document.createElement('div');
+            sectionDiv.className = 'section-title';
+            sectionDiv.innerText = q.section;
+            quizContainer.appendChild(sectionDiv);
+            currentSection = q.section;
+        }
+
+        // Create Question Card
+        const card = document.createElement('div');
+        card.className = 'question-card';
+        card.id = `q-${index}`;
+
+        // Question Text
+        const qText = document.createElement('div');
+        qText.className = 'question-text';
+        qText.innerText = q.text;
+        card.appendChild(qText);
+
+        // Options List
+        const ul = document.createElement('ul');
+        ul.className = 'options-list';
+
+        q.options.forEach((opt, optIndex) => {
+            const li = document.createElement('li');
+            li.className = 'option-item';
+            
+            // Radio Input
+            const radio = document.createElement('input');
+            radio.type = 'radio';
+            radio.name = `question-${index}`;
+            radio.value = optIndex;
+            
+            // Label Text
+            const span = document.createElement('span');
+            span.style.flex = "1";
+            span.style.paddingRight = "10px";
+            span.innerText = opt;
+
+            // Click Event
+            li.addEventListener('click', function() {
+                // Prevent multiple clicks
+                if(card.getAttribute('data-answered') === 'true') return;
+                
+                radio.checked = true;
+                handleAnswer(index, optIndex, q.correct, card, li);
+            });
+
+            // Make text click trigger radio
+            radio.addEventListener('click', function(e) {
+                e.stopPropagation(); // prevent double triggering via li click
+                if(card.getAttribute('data-answered') === 'true') {
+                    e.preventDefault(); 
+                    return;
+                }
+                handleAnswer(index, optIndex, q.correct, card, li);
+            });
+
+            li.appendChild(span);
+            li.appendChild(radio);
+            ul.appendChild(li);
+        });
+
+        card.appendChild(ul);
+
+        // Feedback Text Container
+        const feedback = document.createElement('div');
+        feedback.className = 'feedback-msg';
+        feedback.id = `feedback-${index}`;
+        card.appendChild(feedback);
+
+        quizContainer.appendChild(card);
+    });
+
+    // Handle Answer Logic
+    function handleAnswer(qIndex, selectedIndex, correctIndex, cardElement, selectedLi) {
+        cardElement.setAttribute('data-answered', 'true');
+        answeredCount++;
+
+        const feedbackEl = document.getElementById(`feedback-${qIndex}`);
+        const allOptions = cardElement.querySelectorAll('.option-item');
+        
+        // Disable all inputs
+        const allRadios = cardElement.querySelectorAll('input[type="radio"]');
+        allRadios.forEach(r => r.disabled = true);
+
+        if (selectedIndex === correctIndex) {
+            // Correct Answer
+            score++;
+            selectedLi.classList.add('correct-answer');
+            feedbackEl.innerText = "أحسنت! إجابة صحيحة ✔️";
+            feedbackEl.style.color = "#155724";
+            feedbackEl.style.display = "block";
+        } else {
+            // Wrong Answer
+            selectedLi.classList.add('wrong-answer');
+            feedbackEl.innerText = `خطأ ❌ - الإجابة الصحيحة هي: ${questions[qIndex].options[correctIndex]}`;
+            feedbackEl.style.color = "#721c24";
+            feedbackEl.style.display = "block";
+
+            // Highlight the correct one
+            allOptions[correctIndex].classList.add('correct-answer');
+        }
+
+        updateScore();
+    }
+
+    function updateScore() {
+        const scoreDisplay = document.getElementById('score-display');
+        scoreDisplay.innerText = `النتيجة: ${score} / ${answeredCount} (من إجمالي ${questions.length})`;
+    }
+
+</script>
+
+</body>
+</html>
